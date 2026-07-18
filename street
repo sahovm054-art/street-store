@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Store - Магазин одежды</title>
+    <style>
+        :root {
+            --bg-color: #F4F4F4;
+            --white: #FFFFFF;
+            --text-main: #1A1A1A;
+            --text-secondary: #6B7280;
+            --accent: #D35400;
+            --success: #27AE60;
+            --border: #E5E7EB;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* --- Шапка --- */
+        header {
+            background: var(--white);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            color: var(--text-main);
+        }
+
+        nav { display: flex; align-items: center; gap: 20px; }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover { color: var(--accent); }
+
+        .cart-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .cart-btn:hover { background: var(--bg-color); }
+
+        .cart-count {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .cart-count.hidden { display: none; }
+
+        /* --- Герой-блок --- */
+        .hero {
+            background: linear-gradient(135deg, #1A1A1A 0%, #2C3E50 100%);
+            color: var(--white);
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-weight: 800; }
+
+        .hero p {
+            color: #ccc;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--white);
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover { 
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(211, 84, 0, 0.3);
+        }
+
+        /* --- Фильтры категорий --- */
+        .category-filters {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 2rem;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .category-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .category-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* --- Контейнер и сетка товаров --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 4rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .product-image-wrapper {
+            position: relative;
+            height: 320px;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .product-rating-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--white);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .product-rating-badge .stars {
+            color: #F59E0B;
+        }
+
+        .product-info { padding: 1.2rem; }
+
+        .product-brand {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .product-price {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .btn-add {
+            background: transparent;
+            border: 2px solid var(--text-main);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .btn-add:hover {
+            background: var(--text-main);
+            color: var(--white);
+        }
+
+        .btn-add.added {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        /* ============================== */
+        /* === МОДАЛКА ДЕТАЛЬНОГО ТОВАРА === */
+        /* ============================== */
+        .product-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .product-modal.active {
+            display: flex;
+        }
+
+        .product-modal-content {
+            background: var(--white);
+            border-radius: 16px;
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .product-modal-close:hover {
+            background: var(--bg-color);
+            transform: rotate(90deg);
+        }
+
+        .product-modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        @media (max-width: 768px) {
+            .product-modal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Галерея фото */
+        .product-gallery {
+            padding: 2rem;
+            background: var(--bg-color);
+        }
+
+        .gallery-main {
+            width: 100%;
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            background: var(--white);
+        }
+
+        .gallery-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .gallery-main:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-thumbs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .gallery-thumb {
+            width: 100%;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .gallery-thumb.active {
+            border-color: var(--accent);
+        }
+
+        .gallery-thumb:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .gallery-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Информация о товаре */
+        .product-details {
+            padding: 2rem;
+        }
+
+        .product-details-brand {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .product-details-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .product-details-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .product-details-rating .stars {
+            color: #F59E0B;
+            font-size: 1.1rem;
+        }
+
+        .product-details-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .product-details-description {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-main);
+            margin-bottom: 24px;
+        }
+
+        /* Выбор размера */
+        .size-selector {
+            margin-bottom: 24px;
+        }
+
+        .size-selector-label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .size-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .size-option:hover {
+            border-color: var(--text-main);
+        }
+
+        .size-option.active {
+            background: var(--text-main);
+            color: var(--white);
+            border-color: var(--text-main);
+        }
+
+        .size-option.out-of-stock {
+            opacity: 0.3;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Характеристики */
+        .product-specs {
+            background: var(--bg-color);
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .spec-row:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            color: var(--text-secondary);
+        }
+
+        .spec-value {
+            font-weight: 600;
+        }
+
+        /* Кнопка добавить в корзину */
+        .btn-add-large {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            margin-bottom: 24px;
+        }
+
+        .btn-add-large:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-add-large:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Отзывы товара */
+        .product-reviews-section {
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+        }
+
+        .product-reviews-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        /* Похожие товары */
+        .related-products {
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+            margin-top: 24px;
+        }
+
+        .related-products-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .related-products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .related-products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .related-product {
+            background: var(--bg-color);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .related-product:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .related-product-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .related-product-info {
+            padding: 10px;
+        }
+
+        .related-product-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .related-product-price {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        /* ============================== */
+        /* === ОТЗЫВЫ === */
+        /* ============================== */
+        .reviews-section {
+            background: var(--white);
+            padding: 4rem 2rem;
+            margin-bottom: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .reviews-section .container {
+            padding: 0;
+            max-width: 1000px;
+        }
+
+        .reviews-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .review-tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .review-tab.active {
+            color: var(--accent);
+        }
+
+        .review-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .reviews-grid { grid-template-columns: 1fr; gap: 2rem; }
+        }
+
+        .reviews-block h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .reviews-block-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .review-form {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: var(--white);
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .photo-upload {
+            margin-top: 8px;
+        }
+
+        .photo-upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--white);
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .photo-upload-label:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .photo-upload input {
+            display: none;
+        }
+
+        .photo-preview {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .photo-preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .photo-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 4px;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        .star-rating input { display: none; }
+
+        .star-rating label {
+            font-size: 1.8rem;
+            color: var(--border);
+            cursor: pointer;
+            transition: color 0.15s;
+            line-height: 1;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #F59E0B;
+        }
+
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-submit:hover { 
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            background: var(--border);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reviews-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .reviews-controls select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            background: var(--white);
+            cursor: pointer;
+        }
+
+        .review-card {
+            background: var(--bg-color);
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: box-shadow 0.2s;
+        }
+
+        .review-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .review-meta { flex: 1; }
+
+        .review-author {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .review-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .review-stars {
+            color: #F59E0B;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .review-product-tag {
+            display: inline-block;
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .review-text {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .review-photos {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .review-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: border-color 0.2s;
+        }
+
+        .review-photo:hover {
+            border-color: var(--accent);
+        }
+
+        .review-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* === УЛУЧШЕННЫЕ КНОПКИ РЕАКЦИЙ === */
+        .review-votes {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .vote-btn {
+            background: var(--white);
+            border: 2px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .vote-btn.active.helpful {
+            background: #E8F5E9;
+            color: #27AE60;
+            border-color: #27AE60;
+        }
+
+        .vote-btn.active.not-helpful {
+            background: #FFEBEE;
+            color: #E74C3C;
+            border-color: #E74C3C;
+        }
+
+        .vote-btn.active.reply {
+            background: #FFF3E0;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .vote-count {
+            font-weight: 700;
+            min-width: 20px;
+        }
+
+        /* Анимация при голосовании */
+        @keyframes voteAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .vote-btn.voted {
+            animation: voteAnimation 0.3s ease;
+        }
+
+        /* === ФОРМА ОТВЕТА АДМИНИСТРАТОРА === */
+        .admin-reply-form {
+            background: var(--white);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-reply-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 10px;
+        }
+
+        .admin-reply-form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .admin-reply-form-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-reply-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-reply-submit:hover {
+            opacity: 0.9;
+        }
+
+        .btn-reply-cancel {
+            background: var(--white);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-reply-cancel:hover {
+            background: var(--bg-color);
+        }
+
+        /* Ответ администратора */
+        .admin-reply {
+            background: var(--white);
+            border-left: 4px solid var(--accent);
+            padding: 16px;
+            margin-top: 12px;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .admin-reply-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .admin-reply-text {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 600;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .photo-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .photo-modal.active {
+            display: flex;
+        }
+
+        .photo-modal img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .photo-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 2.5rem;
+            color: white;
+            background: none;
+            border: none;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* ============================== */
+        /* === КОРЗИНА === */
+        /* ============================== */
+        .cart-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0; right: 0;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: var(--white);
+            z-index: 201;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+        }
+
+        .cart-drawer.active { transform: translateX(0); }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 { font-size: 1.4rem; font-weight: 700; }
+
+        .cart-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            line-height: 1;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .cart-close:hover { 
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.5rem;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .cart-empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 100px;
+            background: #eee;
+            border-radius: 8px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cart-item-brand {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .cart-item-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        .cart-item-size {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .cart-item-price {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover { 
+            background: var(--bg-color);
+            border-color: var(--text-main);
+        }
+
+        .qty-value {
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-remove {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: auto;
+            padding: 6px;
+            transition: color 0.2s;
+        }
+
+        .cart-item-remove:hover { color: #E74C3C; }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-color);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .cart-checkout {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .cart-checkout:hover { 
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .cart-checkout:disabled {
+            background: var(--border);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Футер --- */
+        footer {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- Адаптивность --- */
+        @media (max-width: 768px) {
+            header { padding: 1rem; }
+            nav a:not(.cart-btn) { display: none; }
+            .hero h1 { font-size: 1.8rem; }
+            .hero p { font-size: 1rem; }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .product-image-wrapper { height: 220px; }
+            .category-filters { padding: 0 1rem; }
+            .category-btn { 
+                padding: 8px 16px; 
+                font-size: 0.85rem;
+            }
+            .reviews-grid { gap: 1.5rem; }
+            .review-form { padding: 1rem; }
+            .product-modal { padding: 1rem; }
+            .product-modal-content { border-radius: 12px; }
+            .product-gallery { padding: 1rem; }
+            .gallery-main { height: 300px; }
+            .product-details { padding: 1rem; }
+            .product-details-name { font-size: 1.4rem; }
+            .product-details-price { font-size: 1.6rem; }
+            .review-votes { gap: 8px; }
+            .vote-btn { padding: 6px 12px; font-size: 0.85rem; }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid { grid-template-columns: 1fr; }
+            .product-image-wrapper { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header>
+        <div class="logo">STREET STORE</div>
+        <nav>
+            <a href="#products">Каталог</a>
+            <a href="#reviews">Отзывы</a>
+            <button class="cart-btn" id="cartBtn">
+                🛒 Корзина
+                <span class="cart-count hidden" id="cartCount">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Герой -->
+    <section class="hero">
+        <h1>Новая коллекция 2026</h1>
+        <p>Технологичные материалы и уличный стиль. Успей забрать свой размер.</p>
+        <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">
+            Смотреть каталог
+        </button>
+    </section>
+
+    <!-- Фильтры категорий -->
+    <div class="category-filters">
+        <button class="category-btn active" data-category="all">Все товары</button>
+        <button class="category-btn" data-category="tshirt">Футболки</button>
+        <button class="category-btn" data-category="hoodie">Худи</button>
+        <button class="category-btn" data-category="pants">Штаны</button>
+        <button class="category-btn" data-category="jeans">Джинсы</button>
+        <button class="category-btn" data-category="tracksuit">Костюмы</button>
+        <button class="category-btn" data-category="sneakers">Кроссовки</button>
+    </div>
+
+    <!-- Товары -->
+    <main class="container" id="products">
+        <h2 class="section-title">Популярные товары 🔥</h2>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Товары будут сгенерированы JS -->
+        </div>
+    </main>
+
+    <!-- Отзывы -->
+    <section class="reviews-section" id="reviews">
+        <div class="container">
+            <h2 class="section-title">Отзывы покупателей 💬</h2>
+            
+            <div class="reviews-tabs">
+                <button class="review-tab active" data-tab="site">О магазине</button>
+                <button class="review-tab" data-tab="product">О товарах</button>
+            </div>
+
+            <div class="reviews-grid">
+                <!-- О магазине -->
+                <div class="reviews-block" id="siteReviewsBlock">
+                    <h3>Общие отзывы</h3>
+                    <p class="reviews-block-subtitle">Расскажите о качестве обслуживания и доставке</p>
+
+                    <form class="review-form" id="siteReviewForm">
+                        <div class="form-group">
+                            <label>Ваше имя *</label>
+                            <input type="text" name="author" required maxlength="50" placeholder="Алексей">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Оценка *</label>
+                            <div class="star-rating">
+                                <input type="radio" name="rating" value="5" id="site-star5" required>
+                                <label for="site-star5">★</label>
+                                <input type="radio" name="rating" value="4" id="site-star4">
+                                <label for="site-star4">★</label>
+                                <input type="radio" name="rating" value="3" id="site-star3">
+                                <label for="site-star3">★</label>
+                                <input type="radio" name="rating" value="2" id="site-star2">
+                                <label for="site-star2">★</label>
+                                <input type="radio" name="rating" value="1" id="site-star1">
+                                <label for="site-star1">★</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ваш отзыв *</label>
+                            <textarea name="text" required maxlength="1000" placeholder="Что понравилось? Что можно улучшить?"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Фото (необязательно)</label>
+                            <div class="photo-upload">
+                                <label class="photo-upload-label">
+                                    <span>📷</span>
+                                    <span>Добавить фото</span>
+                                    <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(this, 'sitePreview')">
+                                </label>
+                                <div class="photo-preview" id="sitePreview"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Отправить отзыв</button>
+                    </form>
+
+                    <div class="reviews-controls">
+                        <select id="siteSort">
+                            <option value="new">Сначала новые</option>
+                            <option value="old">Сначала старые</option>
+                            <option value="high">Высокий рейтинг</option>
+                            <option value="low">Низкий рейтинг</option>
+                        </select>
+                    </div>
+
+                    <div id="siteReviewsList"></div>
+                </div>
+
+                <!-- О товарах -->
+                <div class="reviews-block" id="productReviewsBlock" style="display:none;">
+                    <h3>Отзывы о товарах</h3>
+                    <p class="reviews-block-subtitle">Поделитесь опытом использования</p>
+
+                    <form class="review-form" id="productReviewForm">
+                        <div class="form-group">
+                            <label>Ваше имя *</label>
+                            <input type="text" name="author" required maxlength="50" placeholder="Мария">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Товар *</label>
+                            <select name="productId" required id="productSelect">
+                                <option value="">Выберите товар...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Оценка *</label>
+                            <div class="star-rating">
+                                <input type="radio" name="rating" value="5" id="prod-star5" required>
+                                <label for="prod-star5">★</label>
+                                <input type="radio" name="rating" value="4" id="prod-star4">
+                                <label for="prod-star4">★</label>
+                                <input type="radio" name="rating" value="3" id="prod-star3">
+                                <label for="prod-star3">★</label>
+                                <input type="radio" name="rating" value="2" id="prod-star2">
+                                <label for="prod-star2">★</label>
+                                <input type="radio" name="rating" value="1" id="prod-star1">
+                                <label for="prod-star1">★</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ваш отзыв *</label>
+                            <textarea name="text" required maxlength="1000" placeholder="Размер соответствует? Качество?"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Фото товара (необязательно)</label>
+                            <div class="photo-upload">
+                                <label class="photo-upload-label">
+                                    <span>📷</span>
+                                    <span>Добавить фото</span>
+                                    <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(this, 'productPreview')">
+                                </label>
+                                <div class="photo-preview" id="productPreview"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Отправить отзыв</button>
+                    </form>
+
+                    <div class="reviews-controls">
+                        <select id="productFilter">
+                            <option value="all">Все товары</option>
+                        </select>
+                        <select id="productSort">
+                            <option value="new">Сначала новые</option>
+                            <option value="old">Сначала старые</option>
+                            <option value="high">Высокий рейтинг</option>
+                            <option value="low">Низкий рейтинг</option>
+                        </select>
+                    </div>
+
+                    <div id="productReviewsList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <p>© 2026 Street Store. Все права защищены.</p>
+        <p>Доставка по всей России | Возврат 14 дней</p>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">✓ Отзыв опубликован!</div>
+
+    <!-- Модальное окно фото -->
+    <div class="photo-modal" id="photoModal">
+        <button class="photo-modal-close" onclick="closePhotoModal()">×</button>
+        <img src="" alt="Preview" id="modalImage">
+    </div>
+
+    <!-- Модальное окно товара -->
+    <div class="product-modal" id="productModal">
+        <div class="product-modal-content" id="productModalContent">
+            <!-- Контент генерируется JS -->
+        </div>
+    </div>
+
+    <!-- Корзина -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Корзина</h2>
+            <button class="cart-close" id="cartClose">×</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty" id="cartEmpty">
+                <div class="cart-empty-icon">🛍️</div>
+                <p>Корзина пуста</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span id="cartTotal">0 ₽</span>
+            </div>
+            <button class="cart-checkout" id="cartCheckout" disabled>Оформить заказ</button>
+        </div>
+    </aside>
+
+    <script>
+        /* ======================================== */
+        /* === ДАННЫЕ ТОВАРОВ === */
+        /* ======================================== */
+        const productsData = [
+            { 
+                id: '1', 
+                name: 'Essential Tee White', 
+                brand: 'Nike', 
+                price: 3490, 
+                category: 'tshirt',
+                images: [
+                    'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=700&fit=crop'
+                ],
+                description: 'Классическая белая футболка из 100% хлопка. Идеальная базовая вещь для любого гардероба.',
+                specs: {
+                    'Материал': '100% хлопок',
+                    'Сезон': 'Весна/Лето',
+                    'Страна': 'Вьетнам',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: ['XS'],
+                rating: 4.5, 
+                reviews: 24,
+                badge: 'Хит'
+            },
+            { 
+                id: '2', 
+                name: 'Originals Trefoil', 
+                brand: 'Adidas', 
+                price: 2990, 
+                category: 'tshirt',
+                images: [
+                    'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&h=700&fit=crop'
+                ],
+                description: 'Легендарная футболка Adidas Originals с культовым логотипом Trefoil.',
+                specs: {
+                    'Материал': 'Хлопок 95%, Эластан 5%',
+                    'Сезон': 'Все сезоны',
+                    'Страна': 'Камбоджа',
+                    'Уход': 'Машинная стирка 40°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL'],
+                outOfStock: [],
+                rating: 4.8, 
+                reviews: 18,
+                badge: 'Новинка'
+            },
+            { 
+                id: '3', 
+                name: 'Basic Cotton Black', 
+                brand: 'Puma', 
+                price: 2490, 
+                category: 'tshirt',
+                images: [
+                    'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&h=700&fit=crop'
+                ],
+                description: 'Базовая чёрная футболка Puma из премиального хлопка.',
+                specs: {
+                    'Материал': '100% органический хлопок',
+                    'Сезон': 'Весна/Лето',
+                    'Страна': 'Бангладеш',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: ['XXL'],
+                rating: 4.2, 
+                reviews: 12
+            },
+            { 
+                id: '4', 
+                name: 'Tech Fleece Hoodie', 
+                brand: 'Nike', 
+                price: 8990, 
+                category: 'hoodie',
+                images: [
+                    'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1578768079052-aa75e6e171f5?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1614975058789-41316d0e2e9e?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&h=700&fit=crop'
+                ],
+                description: 'Революционное худи Nike Tech Fleece с инновационной технологией утепления.',
+                specs: {
+                    'Материал': 'Полиэстер 66%, Хлопок 34%',
+                    'Сезон': 'Осень/Зима',
+                    'Страна': 'Китай',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: [],
+                rating: 4.9, 
+                reviews: 45,
+                badge: 'Хит'
+            },
+            { 
+                id: '5', 
+                name: 'Trefoil Hoodie Grey', 
+                brand: 'Adidas', 
+                price: 7490, 
+                category: 'hoodie',
+                images: [
+                    'https://images.unsplash.com/photo-1578768079052-aa75e6e171f5?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1614975058789-41316d0e2e9e?w=600&h=700&fit=crop'
+                ],
+                description: 'Классическое серое худи Adidas с вышитым логотипом Trefoil.',
+                specs: {
+                    'Материал': 'Хлопок 70%, Полиэстер 30%',
+                    'Сезон': 'Осень/Зима',
+                    'Страна': 'Вьетнам',
+                    'Уход': 'Машинная стирка 40°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL'],
+                outOfStock: ['S'],
+                rating: 4.6, 
+                reviews: 32
+            },
+            { 
+                id: '6', 
+                name: 'Essential Hoodie', 
+                brand: 'Puma', 
+                price: 5990, 
+                category: 'hoodie',
+                images: [
+                    'https://images.unsplash.com/photo-1614975058789-41316d0e2e9e?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&h=700&fit=crop'
+                ],
+                description: 'Базовое худи Puma Essential из мягкого хлопка.',
+                specs: {
+                    'Материал': 'Хлопок 80%, Полиэстер 20%',
+                    'Сезон': 'Демисезон',
+                    'Страна': 'Камбоджа',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: [],
+                rating: 4.3, 
+                reviews: 21
+            },
+            { 
+                id: '7', 
+                name: 'Slim Fit Jeans', 
+                brand: 'Stone Island', 
+                price: 12900, 
+                category: 'jeans',
+                images: [
+                    'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1582142839970-2b9e04b60f65?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1604176354204-9268737828e4?w=600&h=700&fit=crop'
+                ],
+                description: 'Премиальные джинсы Stone Island Slim Fit из итальянского денима.',
+                specs: {
+                    'Материал': 'Хлопок 98%, Эластан 2%',
+                    'Сезон': 'Все сезоны',
+                    'Страна': 'Италия',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['28', '30', '32', '34', '36'],
+                outOfStock: ['28'],
+                rating: 4.7, 
+                reviews: 28,
+                badge: 'Премиум'
+            },
+            { 
+                id: '8', 
+                name: 'Relaxed Jeans Blue', 
+                brand: 'Nike', 
+                price: 6990, 
+                category: 'jeans',
+                images: [
+                    'https://images.unsplash.com/photo-1582142839970-2b9e04b60f65?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1604176354204-9268737828e4?w=600&h=700&fit=crop'
+                ],
+                description: 'Свободные джинсы Nike Relaxed Fit из плотного денима.',
+                specs: {
+                    'Материал': '100% хлопок',
+                    'Сезон': 'Все сезоны',
+                    'Страна': 'Бангладеш',
+                    'Уход': 'Машинная стирка 40°C'
+                },
+                sizes: ['30', '32', '34', '36', '38'],
+                outOfStock: [],
+                rating: 4.4, 
+                reviews: 19
+            },
+            { 
+                id: '9', 
+                name: 'Cargo Pants Black', 
+                brand: 'Stone Island', 
+                price: 14500, 
+                category: 'pants',
+                images: [
+                    'https://images.unsplash.com/photo-1624378439575-d87057c8bb04?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1552902878-194a356a3f0c?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&h=700&fit=crop'
+                ],
+                description: 'Технологичные карго-штаны Stone Island из прочной ткани рипстоп.',
+                specs: {
+                    'Материал': 'Хлопок 65%, Полиэстер 35%',
+                    'Сезон': 'Весна/Осень',
+                    'Страна': 'Италия',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL'],
+                outOfStock: [],
+                rating: 4.8, 
+                reviews: 36,
+                badge: 'Хит'
+            },
+            { 
+                id: '10', 
+                name: 'Track Pants', 
+                brand: 'Adidas', 
+                price: 5490, 
+                category: 'pants',
+                images: [
+                    'https://images.unsplash.com/photo-1552902878-194a356a3f0c?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1624378439575-d87057c8bb04?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&h=700&fit=crop'
+                ],
+                description: 'Классические спортивные штаны Adidas с тремя полосками.',
+                specs: {
+                    'Материал': 'Полиэстер 100%',
+                    'Сезон': 'Все сезоны',
+                    'Страна': 'Вьетнам',
+                    'Уход': 'Машинная стирка 40°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: ['XXL'],
+                rating: 4.5, 
+                reviews: 27
+            },
+            { 
+                id: '11', 
+                name: 'Sport Suit Grey', 
+                brand: 'Nike', 
+                price: 11900, 
+                category: 'tracksuit',
+                images: [
+                    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1518458028785-8fbcd101ebb9?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1571945153237-4929e783af4a?w=600&h=700&fit=crop'
+                ],
+                description: 'Спортивный костюм Nike из технологичной ткани Tech Fleece.',
+                specs: {
+                    'Материал': 'Полиэстер 66%, Хлопок 34%',
+                    'Сезон': 'Осень/Зима',
+                    'Страна': 'Китай',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL'],
+                outOfStock: [],
+                rating: 4.6, 
+                reviews: 22,
+                badge: 'Новинка'
+            },
+            { 
+                id: '12', 
+                name: 'Jogger Set Black', 
+                brand: 'Puma', 
+                price: 8990, 
+                category: 'tracksuit',
+                images: [
+                    'https://images.unsplash.com/photo-1518458028785-8fbcd101ebb9?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1571945153237-4929e783af4a?w=600&h=700&fit=crop'
+                ],
+                description: 'Чёрный костюм Puma из мягкого флиса.',
+                specs: {
+                    'Материал': 'Хлопок 80%, Полиэстер 20%',
+                    'Сезон': 'Демисезон',
+                    'Страна': 'Камбоджа',
+                    'Уход': 'Машинная стирка 30°C'
+                },
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                outOfStock: ['S'],
+                rating: 4.4, 
+                reviews: 15
+            },
+            { 
+                id: '13', 
+                name: 'Air Force 1 White', 
+                brand: 'Nike', 
+                price: 10990, 
+                category: 'sneakers',
+                images: [
+                    'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&h=700&fit=crop'
+                ],
+                description: 'Легендарные Nike Air Force 1 в белом цвете.',
+                specs: {
+                    'Материал': 'Натуральная кожа',
+                    'Подошва': 'Резина',
+                    'Страна': 'Вьетнам',
+                    'Уход': 'Специальные средства для кожи'
+                },
+                sizes: ['40', '41', '42', '43', '44', '45'],
+                outOfStock: [],
+                rating: 4.9, 
+                reviews: 67,
+                badge: 'Легенда'
+            },
+            { 
+                id: '14', 
+                name: 'Ultraboost 22', 
+                brand: 'Adidas', 
+                price: 13990, 
+                category: 'sneakers',
+                images: [
+                    'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&h=700&fit=crop'
+                ],
+                description: 'Революционные Adidas Ultraboost 22 с технологией Boost.',
+                specs: {
+                    'Материал': 'Текстиль Primeknit',
+                    'Подошва': 'Boost + Резина',
+                    'Страна': 'Китай',
+                    'Уход': 'Ручная стирка'
+                },
+                sizes: ['40', '41', '42', '43', '44'],
+                outOfStock: ['40'],
+                rating: 4.7, 
+                reviews: 52,
+                badge: 'Топ'
+            },
+            { 
+                id: '15', 
+                name: 'RS-X Sneakers', 
+                brand: 'Puma', 
+                price: 8990, 
+                category: 'sneakers',
+                images: [
+                    'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&h=700&fit=crop',
+                    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&h=700&fit=crop'
+                ],
+                description: 'Массивные Puma RS-X в ретро-стиле 80-х.',
+                specs: {
+                    'Материал': 'Кожа + Текстиль',
+                    'Подошва': 'RS (Running System)',
+                    'Страна': 'Вьетнам',
+                    'Уход': 'Сухая чистка'
+                },
+                sizes: ['40', '41', '42', '43', '44', '45'],
+                outOfStock: [],
+                rating: 4.5, 
+                reviews: 38
+            }
+        ];
+
+        const categoryNames = {
+            'tshirt': 'Футболка',
+            'hoodie': 'Худи',
+            'jeans': 'Джинсы',
+            'pants': 'Штаны',
+            'tracksuit': 'Костюм',
+            'sneakers': 'Кроссовки'
+        };
+
+        /* ======================================== */
+        /* === КОРЗИНА === */
+        /* ======================================== */
+        let cart = [];
+        const CART_KEY = 'street_store_cart';
+
+        function loadCart() {
+            const saved = localStorage.getItem(CART_KEY);
+            if (saved) {
+                try { cart = JSON.parse(saved); } catch (e) { cart = []; }
+            }
+            renderCart();
+            updateCartCount();
+        }
+
+        function saveCart() {
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+
+        function addToCart(id, size = null) {
+            const product = productsData.find(p => p.id === id);
+            if (!product) return;
+            
+            const cartKey = size ? `${id}_${size}` : id;
+            const existing = cart.find(item => item.cartKey === cartKey);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ 
+                    cartKey: cartKey,
+                    id: product.id, 
+                    name: product.name, 
+                    brand: product.brand, 
+                    price: product.price,
+                    image: product.images[0],
+                    size: size,
+                    quantity: 1 
+                });
+            }
+            saveCart();
+            renderCart();
+            updateCartCount();
+        }
+
+        function changeQuantity(cartKey, delta) {
+            const item = cart.find(i => i.cartKey === cartKey);
+            if (!item) return;
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                removeFromCart(cartKey);
+                return;
+            }
+            saveCart();
+            renderCart();
+            updateCartCount();
+        }
+
+        function removeFromCart(cartKey) {
+            cart = cart.filter(item => item.cartKey !== cartKey);
+            saveCart();
+            renderCart();
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const countEl = document.getElementById('cartCount');
+            const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (total > 0) {
+                countEl.textContent = total;
+                countEl.classList.remove('hidden');
+            } else {
+                countEl.classList.add('hidden');
+            }
+        }
+
+        function formatPrice(price) {
+            return price.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function renderCart() {
+            const itemsContainer = document.getElementById('cartItems');
+            const emptyMessage = document.getElementById('cartEmpty');
+            const totalEl = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('cartCheckout');
+
+            itemsContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                itemsContainer.appendChild(emptyMessage);
+                totalEl.textContent = '0 ₽';
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            let totalPrice = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+                    <div class="cart-item-image">
+                        <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/80x100'">
+                    </div>
+                    <div class="cart-item-info">
+                        <div>
+                            <div class="cart-item-brand">${item.brand}</div>
+                            <div class="cart-item-name">${item.name}</div>
+                            ${item.size ? `<div class="cart-item-size">Размер: ${item.size}</div>` : ''}
+                            <div class="cart-item-price">${formatPrice(itemTotal)}</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn" onclick="changeQuantity('${item.cartKey}', -1)">−</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-btn" onclick="changeQuantity('${item.cartKey}', 1)">+</button>
+                            <button class="cart-item-remove" onclick="removeFromCart('${item.cartKey}')">Удалить</button>
+                        </div>
+                    </div>
+                `;
+                itemsContainer.appendChild(el);
+            });
+
+            totalEl.textContent = formatPrice(totalPrice);
+            checkoutBtn.disabled = false;
+        }
+
+        function openCart() {
+            document.getElementById('cartDrawer').classList.add('active');
+            document.getElementById('cartOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCart() {
+            document.getElementById('cartDrawer').classList.remove('active');
+            document.getElementById('cartOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        /* ======================================== */
+        /* === МОДАЛКА ТОВАРА === */
+        /* ======================================== */
+        let currentProduct = null;
+        let selectedSize = null;
+        let currentImageIndex = 0;
+
+        function openProductModal(productId) {
+            const product = productsData.find(p => p.id === productId);
+            if (!product) return;
+
+            currentProduct = product;
+            selectedSize = null;
+            currentImageIndex = 0;
+
+            const modal = document.getElementById('productModal');
+            const content = document.getElementById('productModalContent');
+
+            const ratingData = calculateAverageRating(product.id);
+            const displayRating = ratingData.count > 0 ? ratingData.rating : product.rating;
+            const displayCount = ratingData.count > 0 ? ratingData.count : product.reviews;
+
+            const specsHtml = Object.entries(product.specs).map(([key, value]) => `
+                <div class="spec-row">
+                    <span class="spec-label">${key}</span>
+                    <span class="spec-value">${value}</span>
+                </div>
+            `).join('');
+
+            const sizesHtml = product.sizes.map(size => {
+                const isOutOfStock = product.outOfStock.includes(size);
+                return `
+                    <button class="size-option ${isOutOfStock ? 'out-of-stock' : ''}" 
+                            data-size="${size}" 
+                            ${isOutOfStock ? 'disabled' : ''}
+                            onclick="selectSize('${size}')">
+                        ${size}
+                    </button>
+                `;
+            }).join('');
+
+            const relatedProducts = productsData
+                .filter(p => p.category === product.category && p.id !== product.id)
+                .slice(0, 3);
+
+            const relatedHtml = relatedProducts.map(p => `
+                <div class="related-product" onclick="openProductModal('${p.id}')">
+                    <img src="${p.images[0]}" alt="${p.name}" class="related-product-image" onerror="this.src='https://via.placeholder.com/200x120'">
+                    <div class="related-product-info">
+                        <div class="related-product-name">${p.name}</div>
+                        <div class="related-product-price">${formatPrice(p.price)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <button class="product-modal-close" onclick="closeProductModal()">×</button>
+                
+                <div class="product-modal-grid">
+                    <div class="product-gallery">
+                        <div class="gallery-main">
+                            <img src="${product.images[0]}" alt="${product.name}" id="mainImage" onerror="this.src='https://via.placeholder.com/600x700'">
+                        </div>
+                        <div class="gallery-thumbs">
+                            ${product.images.map((img, idx) => `
+                                <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="changeImage(${idx})">
+                                    <img src="${img}" alt="Thumb ${idx + 1}" onerror="this.src='https://via.placeholder.com/100x80'">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="product-details">
+                        <div class="product-details-brand">${product.brand}</div>
+                        <h1 class="product-details-name">${product.name}</h1>
+                        
+                        <div class="product-details-rating">
+                            <span class="stars">${renderStars(displayRating)}</span>
+                            <span>${displayRating}</span>
+                            <span style="color:var(--text-secondary)">(${displayCount} отзывов)</span>
+                        </div>
+
+                        <div class="product-details-price">${formatPrice(product.price)}</div>
+
+                        <p class="product-details-description">${product.description}</p>
+
+                        <div class="size-selector">
+                            <div class="size-selector-label">Выберите размер:</div>
+                            <div class="size-options" id="sizeOptions">
+                                ${sizesHtml}
+                            </div>
+                        </div>
+
+                        <div class="product-specs">
+                            ${specsHtml}
+                        </div>
+
+                        <button class="btn-add-large" id="addToCartBtn" onclick="handleAddToCartFromModal()" disabled>
+                            Выберите размер
+                        </button>
+
+                        <div class="product-reviews-section">
+                            <h3 class="product-reviews-title">Отзывы о товаре</h3>
+                            <div id="productSpecificReviews"></div>
+                        </div>
+
+                        ${relatedProducts.length > 0 ? `
+                            <div class="related-products">
+                                <h3 class="related-products-title">Похожие товары</h3>
+                                <div class="related-products-grid">
+                                    ${relatedHtml}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            renderProductSpecificReviews(product.id);
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+            document.body.style.overflow = '';
+            currentProduct = null;
+            selectedSize = null;
+        }
+
+        function changeImage(index) {
+            if (!currentProduct) return;
+            currentImageIndex = index;
+            document.getElementById('mainImage').src = currentProduct.images[index];
+            
+            document.querySelectorAll('.gallery-thumb').forEach((thumb, idx) => {
+                thumb.classList.toggle('active', idx === index);
+            });
+        }
+
+        function selectSize(size) {
+            selectedSize = size;
+            document.querySelectorAll('.size-option').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.size === size);
+            });
+            
+            const addToCartBtn = document.getElementById('addToCartBtn');
+            addToCartBtn.disabled = false;
+            addToCartBtn.textContent = 'Добавить в корзину';
+        }
+
+        function handleAddToCartFromModal() {
+            if (!currentProduct || !selectedSize) return;
+            
+            addToCart(currentProduct.id, selectedSize);
+            
+            const btn = document.getElementById('addToCartBtn');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Добавлено!';
+            btn.style.background = 'var(--success)';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 1500);
+        }
+
+        function renderProductSpecificReviews(productId) {
+            const container = document.getElementById('productSpecificReviews');
+            const reviews = loadReviews(PRODUCT_REVIEWS_KEY).filter(r => r.productId === productId);
+
+            if (reviews.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Пока нет отзывов об этом товаре</p></div>';
+                return;
+            }
+
+            const sorted = sortReviews(reviews, 'new').slice(0, 3);
+            container.innerHTML = sorted.map(r => renderReviewCard(r, false, true)).join('');
+        }
+
+        /* ======================================== */
+        /* === ОТЗЫВЫ === */
+        /* ======================================== */
+        const SITE_REVIEWS_KEY = 'street_store_site_reviews';
+        const PRODUCT_REVIEWS_KEY = 'street_store_product_reviews';
+        let currentPhotos = [];
+
+        function loadReviews(key) {
+            const saved = localStorage.getItem(key);
+            if (!saved) return [];
+            try { return JSON.parse(saved); } catch (e) { return []; }
+        }
+
+        function saveReviews(key, reviews) {
+            localStorage.setItem(key, JSON.stringify(reviews));
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('ru-RU', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        function renderStars(rating) {
+            return '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '') + '☆'.repeat(5 - Math.ceil(rating));
+        }
+
+        function getInitial(name) {
+            return name.trim().charAt(0).toUpperCase() || '?';
+        }
+
+        const avatarColors = ['#D35400', '#27AE60', '#2980B9', '#8E44AD', '#C0392B', '#16A085', '#F39C12'];
+        function getAvatarColor(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return avatarColors[Math.abs(hash) % avatarColors.length];
+        }
+
+        function sortReviews(reviews, sortType) {
+            const sorted = [...reviews];
+            switch (sortType) {
+                case 'new': sorted.sort((a, b) => b.date - a.date); break;
+                case 'old': sorted.sort((a, b) => a.date - b.date); break;
+                case 'high': sorted.sort((a, b) => b.rating - a.rating || b.date - a.date); break;
+                case 'low': sorted.sort((a, b) => a.rating - b.rating || b.date - a.date); break;
+            }
+            return sorted;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function handlePhotoUpload(input, previewId) {
+            const preview = document.getElementById(previewId);
+            const files = input.files;
+            
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPhotos.push(e.target.result);
+                    renderPhotoPreview(previewId);
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            input.value = '';
+        }
+
+        function renderPhotoPreview(previewId) {
+            const preview = document.getElementById(previewId);
+            preview.innerHTML = currentPhotos.map((photo, index) => `
+                <div class="photo-preview-item">
+                    <img src="${photo}" alt="Preview">
+                    <button class="photo-remove" onclick="removePhoto(${index}, '${previewId}')">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removePhoto(index, previewId) {
+            currentPhotos.splice(index, 1);
+            renderPhotoPreview(previewId);
+        }
+
+        function openPhotoModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('photoModal').classList.add('active');
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.remove('active');
+        }
+
+        /* === УЛУЧШЕННАЯ ФУНКЦИЯ ГОЛОСОВАНИЯ === */
+        function voteReview(key, reviewId, type, btnElement) {
+            const reviews = loadReviews(key);
+            const review = reviews.find(r => r.id === reviewId);
+            if (!review) return;
+
+            // Инициализируем счётчики, если их нет
+            if (!review.helpfulCount) review.helpfulCount = 0;
+            if (!review.notHelpfulCount) review.notHelpfulCount = 0;
+
+            const userVote = localStorage.getItem(`vote_${reviewId}`);
+            
+            // Анимация кнопки
+            btnElement.classList.add('voted');
+            setTimeout(() => btnElement.classList.remove('voted'), 300);
+
+            if (userVote) {
+                if (userVote === type) {
+                    // Убираем голос
+                    if (type === 'helpful') review.helpfulCount--;
+                    else review.notHelpfulCount--;
+                    localStorage.removeItem(`vote_${reviewId}`);
+                    showToast('Голос убран');
+                } else {
+                    // Меняем голос
+                    if (type === 'helpful') {
+                        review.helpfulCount++;
+                        review.notHelpfulCount--;
+                    } else {
+                        review.helpfulCount--;
+                        review.notHelpfulCount++;
+                    }
+                    localStorage.setItem(`vote_${reviewId}`, type);
+                    showToast(type === 'helpful' ? '✓ Спасибо за отзыв!' : 'Голос изменён');
+                }
+            } else {
+                // Новый голос
+                if (type === 'helpful') review.helpfulCount++;
+                else review.notHelpfulCount++;
+                localStorage.setItem(`vote_${reviewId}`, type);
+                showToast(type === 'helpful' ? '✓ Спасибо за отзыв!' : 'Голос учтён');
+            }
+
+            saveReviews(key, reviews);
+            
+            // Перерисовываем отзывы
+            if (key === SITE_REVIEWS_KEY) {
+                renderSiteReviews();
+            } else {
+                renderProductReviews();
+                if (currentProduct) {
+                    renderProductSpecificReviews(currentProduct.id);
+                }
+            }
+        }
+
+        /* === ФУНКЦИЯ ПОКАЗА ФОРМЫ ОТВЕТА === */
+        function showReplyForm(reviewId, key) {
+            // Удаляем все открытые формы ответов
+            document.querySelectorAll('.admin-reply-form').forEach(form => form.remove());
+            
+            // Находим карточку отзыва
+            const reviewCard = document.querySelector(`[data-review-id="${reviewId}"]`);
+            if (!reviewCard) return;
+
+            // Создаём форму ответа
+            const form = document.createElement('div');
+            form.className = 'admin-reply-form';
+            form.innerHTML = `
+                <textarea placeholder="Введите ответ покупателю..." id="replyText_${reviewId}"></textarea>
+                <div class="admin-reply-form-buttons">
+                    <button class="btn-reply-cancel" onclick="this.parentElement.parentElement.remove()">Отмена</button>
+                    <button class="btn-reply-submit" onclick="submitReply('${key}', '${reviewId}')">Отправить ответ</button>
+                </div>
+            `;
+
+            // Вставляем форму после кнопок голосования
+            const votesDiv = reviewCard.querySelector('.review-votes');
+            votesDiv.parentElement.insertBefore(form, votesDiv.nextSibling);
+
+            // Фокус на textarea
+            setTimeout(() => {
+                document.getElementById(`replyText_${reviewId}`).focus();
+            }, 100);
+        }
+
+        /* === ФУНКЦИЯ ОТПРАВКИ ОТВЕТА === */
+        function submitReply(key, reviewId) {
+            const textarea = document.getElementById(`replyText_${reviewId}`);
+            const text = textarea.value.trim();
+
+            if (!text) {
+                showToast('Введите текст ответа');
+                return;
+            }
+
+            const reviews = loadReviews(key);
+            const review = reviews.find(r => r.id === reviewId);
+            if (!review) return;
+
+            review.adminReply = {
+                text: text,
+                date: Date.now()
+            };
+
+            saveReviews(key, reviews);
+            
+            // Перерисовываем отзывы
+            if (key === SITE_REVIEWS_KEY) {
+                renderSiteReviews();
+            } else {
+                renderProductReviews();
+                if (currentProduct) {
+                    renderProductSpecificReviews(currentProduct.id);
+                }
+            }
+
+            showToast('✓ Ответ отправлен!');
+        }
+
+        /* === УЛУЧШЕННАЯ ОТРИСОВКА КАРТОЧКИ ОТЗЫВА === */
+        function renderReviewCard(review, showProduct = false, showAdminControls = false) {
+            const product = showProduct ? productsData.find(p => p.id === review.productId) : null;
+            const productTag = product 
+                ? `<div class="review-product-tag">${product.brand} · ${categoryNames[product.category] || product.name}</div>` 
+                : '';
+
+            const photosHtml = review.photos && review.photos.length > 0 
+                ? `<div class="review-photos">${review.photos.map(p => 
+                    `<div class="review-photo" onclick="openPhotoModal('${p}')"><img src="${p}" alt="Photo"></div>`
+                  ).join('')}</div>` 
+                : '';
+
+            const userVote = localStorage.getItem(`vote_${review.id}`);
+            const key = showProduct ? PRODUCT_REVIEWS_KEY : SITE_REVIEWS_KEY;
+            
+            const votesHtml = `
+                <div class="review-votes">
+                    <button class="vote-btn ${userVote === 'helpful' ? 'active helpful' : ''}" 
+                            onclick="voteReview('${key}', '${review.id}', 'helpful', this)">
+                        👍 Полезно <span class="vote-count">${review.helpfulCount || 0}</span>
+                    </button>
+                    <button class="vote-btn ${userVote === 'not-helpful' ? 'active not-helpful' : ''}" 
+                            onclick="voteReview('${key}', '${review.id}', 'not-helpful', this)">
+                        👎 Не полезно <span class="vote-count">${review.notHelpfulCount || 0}</span>
+                    </button>
+                    ${showAdminControls ? `
+                        <button class="vote-btn ${review.adminReply ? 'active reply' : ''}" 
+                                onclick="showReplyForm('${review.id}', '${key}')" 
+                                style="margin-left:auto">
+                            💬 ${review.adminReply ? 'Ответ дан' : 'Ответить'}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+            const adminReplyHtml = review.adminReply 
+                ? `<div class="admin-reply">
+                    <div class="admin-reply-header">🏢 Ответ магазина</div>
+                    <div class="admin-reply-text">${escapeHtml(review.adminReply.text)}</div>
+                    <div class="review-date" style="margin-top:6px">${formatDate(review.adminReply.date)}</div>
+                </div>` 
+                : '';
+
+            return `
+                <div class="review-card" data-review-id="${review.id}">
+                    <div class="review-header">
+                        <div class="review-avatar" style="background: ${getAvatarColor(review.author)}">
+                            ${getInitial(review.author)}
+                        </div>
+                        <div class="review-meta">
+                            <div class="review-author">${escapeHtml(review.author)}</div>
+                            <div class="review-date">${formatDate(review.date)}</div>
+                        </div>
+                    </div>
+                    <div class="review-stars">${renderStars(review.rating)}</div>
+                    ${productTag}
+                    <div class="review-text">${escapeHtml(review.text)}</div>
+                    ${photosHtml}
+                    ${votesHtml}
+                    ${adminReplyHtml}
+                </div>
+            `;
+        }
+
+        function renderSiteReviews() {
+            const list = document.getElementById('siteReviewsList');
+            const sortType = document.getElementById('siteSort').value;
+            const reviews = loadReviews(SITE_REVIEWS_KEY);
+            const sorted = sortReviews(reviews, sortType);
+
+            if (sorted.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div><p>Пока нет отзывов. Будьте первым!</p></div>';
+                return;
+            }
+
+            list.innerHTML = sorted.map(r => renderReviewCard(r, false, true)).join('');
+        }
+
+        function renderProductReviews() {
+            const list = document.getElementById('productReviewsList');
+            const sortType = document.getElementById('productSort').value;
+            const filterId = document.getElementById('productFilter').value;
+
+            let reviews = loadReviews(PRODUCT_REVIEWS_KEY);
+            if (filterId !== 'all') {
+                reviews = reviews.filter(r => r.productId === filterId);
+            }
+
+            const sorted = sortReviews(reviews, sortType);
+
+            if (sorted.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div><p>Пока нет отзывов об этом товаре.</p></div>';
+                return;
+            }
+
+            list.innerHTML = sorted.map(r => renderReviewCard(r, true, true)).join('');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function populateProductSelects() {
+            const formSelect = document.getElementById('productSelect');
+            const filterSelect = document.getElementById('productFilter');
+
+            productsData.forEach(p => {
+                const categoryName = categoryNames[p.category] || p.name;
+                
+                const option1 = document.createElement('option');
+                option1.value = p.id;
+                option1.textContent = `${p.brand} — ${p.name} (${categoryName})`;
+                formSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = p.id;
+                option2.textContent = `${p.brand} — ${p.name}`;
+                filterSelect.appendChild(option2);
+            });
+        }
+
+        function calculateAverageRating(productId) {
+            const reviews = loadReviews(PRODUCT_REVIEWS_KEY);
+            const productReviews = reviews.filter(r => r.productId === productId);
+            if (productReviews.length === 0) return { rating: 0, count: 0 };
+            
+            const sum = productReviews.reduce((acc, r) => acc + r.rating, 0);
+            return {
+                rating: (sum / productReviews.length).toFixed(1),
+                count: productReviews.length
+            };
+        }
+
+        /* ======================================== */
+        /* === ОТРИСОВКА ТОВАРОВ === */
+        /* ======================================== */
+        function renderProducts(category = 'all') {
+            const grid = document.getElementById('productGrid');
+            const filtered = category === 'all' 
+                ? productsData 
+                : productsData.filter(p => p.category === category);
+
+            grid.innerHTML = filtered.map(p => {
+                const ratingData = calculateAverageRating(p.id);
+                const displayRating = ratingData.count > 0 ? ratingData.rating : p.rating;
+                const displayCount = ratingData.count > 0 ? ratingData.count : p.reviews;
+                
+                return `
+                <article class="product-card" onclick="openProductModal('${p.id}')">
+                    <div class="product-image-wrapper">
+                        ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+                        ${displayCount > 0 ? `
+                        <div class="product-rating-badge">
+                            <span class="stars">★</span>
+                            <span>${displayRating}</span>
+                            <span style="color:var(--text-secondary);font-size:0.75rem">(${displayCount})</span>
+                        </div>
+                        ` : ''}
+                        <img src="${p.images[0]}" alt="${p.name}" class="product-image" onerror="this.src='https://via.placeholder.com/500x600'">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-brand">${p.brand}</div>
+                        <h3 class="product-name">${p.name}</h3>
+                        <div class="product-footer">
+                            <span class="product-price">${formatPrice(p.price)}</span>
+                            <button class="btn-add" onclick="event.stopPropagation(); handleAddToCart('${p.id}', this)">В корзину</button>
+                        </div>
+                    </div>
+                </article>
+            `}).join('');
+        }
+
+        function handleAddToCart(id, btn) {
+            addToCart(id);
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Добавлено';
+            btn.classList.add('added');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('added');
+            }, 1000);
+        }
+
+        /* ======================================== */
+        /* === СОБЫТИЯ === */
+        /* ======================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCart();
+            populateProductSelects();
+            renderProducts();
+            renderSiteReviews();
+            renderProductReviews();
+
+            // Фильтры категорий
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderProducts(this.dataset.category);
+                });
+            });
+
+            // Табы отзывов
+            document.querySelectorAll('.review-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.review-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.dataset.tab === 'site') {
+                        document.getElementById('siteReviewsBlock').style.display = 'block';
+                        document.getElementById('productReviewsBlock').style.display = 'none';
+                    } else {
+                        document.getElementById('siteReviewsBlock').style.display = 'none';
+                        document.getElementById('productReviewsBlock').style.display = 'block';
+                    }
+                });
+            });
+
+            // Формы отзывов
+            document.getElementById('siteReviewForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const review = {
+                    id: 'site_' + Date.now(),
+                    author: formData.get('author').trim(),
+                    rating: parseInt(formData.get('rating'), 10),
+                    text: formData.get('text').trim(),
+                    photos: [...currentPhotos],
+                    date: Date.now(),
+                    helpfulCount: 0,
+                    notHelpfulCount: 0
+                };
+
+                if (!review.author || !review.text || !review.rating) return;
+
+                const reviews = loadReviews(SITE_REVIEWS_KEY);
+                reviews.push(review);
+                saveReviews(SITE_REVIEWS_KEY, reviews);
+
+                this.reset();
+                currentPhotos = [];
+                document.getElementById('sitePreview').innerHTML = '';
+                renderSiteReviews();
+                showToast('✓ Спасибо за отзыв!');
+            });
+
+            document.getElementById('productReviewForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const review = {
+                    id: 'prod_' + Date.now(),
+                    author: formData.get('author').trim(),
+                    productId: formData.get('productId'),
+                    rating: parseInt(formData.get('rating'), 10),
+                    text: formData.get('text').trim(),
+                    photos: [...currentPhotos],
+                    date: Date.now(),
+                    helpfulCount: 0,
+                    notHelpfulCount: 0
+                };
+
+                if (!review.author || !review.text || !review.rating || !review.productId) return;
+
+                const reviews = loadReviews(PRODUCT_REVIEWS_KEY);
+                reviews.push(review);
+                saveReviews(PRODUCT_REVIEWS_KEY, reviews);
+
+                this.reset();
+                currentPhotos = [];
+                document.getElementById('productPreview').innerHTML = '';
+                renderProductReviews();
+                renderProducts(document.querySelector('.category-btn.active').dataset.category);
+                showToast('✓ Спасибо за отзыв о товаре!');
+            });
+
+            // Сортировка и фильтры
+            document.getElementById('siteSort').addEventListener('change', renderSiteReviews);
+            document.getElementById('productSort').addEventListener('change', renderProductReviews);
+            document.getElementById('productFilter').addEventListener('change', renderProductReviews);
+        });
+
+        // Корзина
+        document.getElementById('cartBtn').addEventListener('click', openCart);
+        document.getElementById('cartClose').addEventListener('click', closeCart);
+        document.getElementById('cartOverlay').addEventListener('click', closeCart);
+        document.addEventListener('keydown', e => { 
+            if (e.key === 'Escape') {
+                closeCart();
+                closeProductModal();
+            }
+        });
+        document.getElementById('cartCheckout').addEventListener('click', () => {
+            alert('Переход к оформлению. Сумма: ' + document.getElementById('cartTotal').textContent);
+        });
+
+        // Закрытие модальных окон
+        document.getElementById('photoModal').addEventListener('click', function(e) {
+            if (e.target === this) closePhotoModal();
+        });
+
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) closeProductModal();
+        });
+    </script>
+
+</body>
+</html>
